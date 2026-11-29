@@ -57,7 +57,7 @@ It includes:
 * Contribution guidelines
 * Customized release notes templates for GitHub connected to pull requests labels.
 * A test project using [xUnit](https://xunit.net/) and [Fluent Assertions 7](https://fluentassertions.com/)
-* Validation of the public API of the library against snapshots using [Verify](https://github.com/VerifyTests/Verify)
+* Validation of the public API of the library against snapshots using [PublicApiGenerator](https://github.com/PublicApiGenerator/PublicApiGenerator) and [DiffPlex](https://github.com/mmanela/diffplex)
 * Optional mutation testing using [Stryker.NET](https://stryker-mutator.io/docs/stryker-net/introduction/), through the `RunMutationTests` build target
 * NuGet auditing using .NET built-in auditing capabilities
 * An optional benchmark project using [BenchmarkDotNet](https://benchmarkdotnet.org/)
@@ -159,7 +159,7 @@ By default, a `dotnet restore` will also check the NuGet packages [for any vulne
 
 ### About API verification
 
-The `ApiVerificationTests` will generate a `.txt` file containing a representation (per target framework) of the public API of your library. It's a nice technique to prevent accidentally introducing breaking changes. So, whenever the structure of your API changes compared to the snapshot stored in the `ApprovedApi` folder, the test will fail. You can then use `AcceptApiChanges.ps1` to update the snapshots and make the test succeed again. Alternatively, you can install the plug-in [Verify Support](https://plugins.jetbrains.com/plugin/17240-verify-support) by Matthias Koch to do this from inside [JetBrains Rider](https://www.jetbrains.com/rider/) or [ReSharper](https://www.jetbrains.com/resharper/). 
+The `ApiVerificationTests` will generate a `.txt` file containing a representation (per target framework) of the public API of your library. It's a nice technique to prevent accidentally introducing breaking changes. So, whenever the structure of your API changes compared to the snapshot stored in the `ApprovedApi` folder, the test will fail. You can then use `AcceptApiChanges.ps1` to update the snapshots and make the test succeed again.
 
 ## Building
 
@@ -206,7 +206,7 @@ This library wouldn't have been possible without the following tools, packages a
 * [Roslynator](https://github.com/dotnet/roslynator) - A set of code analysis tools for C# by [Josef Pihrt](https://github.com/josefpihrt)
 * [CSharpCodingGuidelines](https://github.com/bkoelman/CSharpGuidelinesAnalyzer) - Roslyn analyzers by [Bart Koelman](https://github.com/bkoelman) to go with the [C# Coding Guidelines](https://csharpcodingguidelines.com/)
 * [Meziantou](https://github.com/meziantou/Meziantou.Framework) - Another set of awesome Roslyn analyzers by [Gérald Barré](https://github.com/meziantou)
-* [Verify](https://github.com/VerifyTests/Verify) - Snapshot testing by [Simon Cropp](https://github.com/SimonCropp)
+* [DiffPlex](https://github.com/mmanela/diffplex) - Text diffing by [Matthew Manela](https://github.com/mmanela)
 
 ## Support the project
 * [Github Sponsors](https://github.com/sponsors/dennisdoomen)
