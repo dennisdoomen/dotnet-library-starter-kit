@@ -26,12 +26,6 @@
       ]
     },
     {
-      "groupName": "Verify",
-      "matchPackageNames": [
-        "Verify.*"
-      ]
-    },
-    {
       "groupName": "Fallout",
       "matchPackageNames": [
         "Fallout.*"
@@ -65,7 +59,6 @@
         "StyleCop.Analyzers",
         "xunit.v3",
         "xunit.runner.visualstudio",
-        "Verify.*",
         "FluentAssertions",
         "Microsoft.NET.Test.Sdk",
         "coverlet.collector",
