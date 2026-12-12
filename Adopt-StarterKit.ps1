@@ -80,6 +80,11 @@ function Test-IsUserCode([string]$RelativePath) {
         return $true
     }
 
+    # The skill file describes the usage of your library, so the placeholder from the template must never replace it
+    if ($RelativePath -eq "SKILL.md") {
+        return $true
+    }
+
     # The approved API snapshots describe the sample class of the template, not your library
     return $RelativePath -like "$Name.ApiVerificationTests/ApprovedApi/*"
 }

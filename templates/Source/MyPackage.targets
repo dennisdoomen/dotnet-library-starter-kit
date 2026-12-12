@@ -1,0 +1,45 @@
+<Project>
+
+  <!--
+    Copies SKILL.md and .gitignore from this package to .agents/skills/MyPackage/ in the consuming repo root.
+    Uses InitializeSourceControlInformation (SourceLink) to locate the repo root.
+    Falls back to SolutionDir if the git root cannot be determined.
+    Falls back to the directory containing the nearest AGENTS.md file found above the project file.
+    Silently skips if the base directory cannot be determined.
+    Opt-out: set <MyPackageSkill>false</MyPackageSkill> in your project or Directory.Build.props.
+  -->
+  <Target Name="CopyMyPackageSkill"
+          BeforeTargets="PrepareForBuild"
+          DependsOnTargets="InitializeSourceControlInformation"
+          Condition="'$(MyPackageSkill)' != 'false'">
+
+    <ItemGroup>
+      <_MyPackageSkillSourceRoot Include="@(SourceRoot -> WithMetadataValue('SourceControl', 'git'))" />
+    </ItemGroup>
+
+    <PropertyGroup>
+      <_MyPackageSkillRepoRoot>@(_MyPackageSkillSourceRoot)</_MyPackageSkillRepoRoot>
+      <_MyPackageSkillRepoRoot Condition="'$(_MyPackageSkillRepoRoot)' == '' and '$(SolutionDir)' != '' and '$(SolutionDir)' != '*Undefined*'">$(SolutionDir)</_MyPackageSkillRepoRoot>
+      <_MyPackageSkillAgentsMd Condition="'$(_MyPackageSkillRepoRoot)' == ''">$([MSBuild]::GetPathOfFileAbove('AGENTS.md', '$(MSBuildProjectDirectory)'))</_MyPackageSkillAgentsMd>
+      <_MyPackageSkillRepoRoot Condition="'$(_MyPackageSkillRepoRoot)' == '' and '$(_MyPackageSkillAgentsMd)' != ''">$([System.IO.Path]::GetDirectoryName('$(_MyPackageSkillAgentsMd)'))\</_MyPackageSkillRepoRoot>
+    </PropertyGroup>
+
+    <MakeDir Directories="$(_MyPackageSkillRepoRoot).agents\skills\MyPackage"
+             Condition="'$(_MyPackageSkillRepoRoot)' != '' and Exists('$(MSBuildThisFileDirectory)..\skills\MyPackage\SKILL.md')"
+             ContinueOnError="true" />
+
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)..\skills\MyPackage\SKILL.md"
+          DestinationFiles="$(_MyPackageSkillRepoRoot).agents\skills\MyPackage\SKILL.md"
+          SkipUnchangedFiles="true"
+          Condition="'$(_MyPackageSkillRepoRoot)' != '' and Exists('$(MSBuildThisFileDirectory)..\skills\MyPackage\SKILL.md')"
+          ContinueOnError="true" />
+
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)..\skills\MyPackage\.gitignore"
+          DestinationFiles="$(_MyPackageSkillRepoRoot).agents\skills\MyPackage\.gitignore"
+          SkipUnchangedFiles="true"
+          Condition="'$(_MyPackageSkillRepoRoot)' != '' and Exists('$(MSBuildThisFileDirectory)..\skills\MyPackage\.gitignore')"
+          ContinueOnError="true" />
+
+  </Target>
+
+</Project>
