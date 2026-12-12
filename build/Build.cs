@@ -132,12 +132,10 @@ class Build : FalloutBuild
             }
         });
 
-    Target DownloadCSharpGuidelinesSkills => _ => _
+    Target DownloadSkills => _ => _
         .DependsOn(PrepareTemplates)
         .Executes(async () =>
         {
-            Information("Downloading CSharpGuidelines skills for version {Version}", CSharpGuidelinesVersion);
-
             using var client = new HttpClient();
             client.DefaultRequestHeaders.UserAgent.ParseAdd("Nuke-Build/1.0");
 
@@ -147,52 +145,58 @@ class Build : FalloutBuild
                     new AuthenticationHeaderValue("Bearer", GitHubApiKey);
             }
 
-            string rawBase = $"https://raw.githubusercontent.com/dennisdoomen/CSharpGuidelines/{CSharpGuidelinesVersion}/Skills/csharp-guidelines/SKILL.md";
+            // Relative path below .agents/skills -> content
+            var skills = new System.Collections.Generic.Dictionary<string, string>();
 
-            // Download SKILL.md once
-            string skillContent = await client.GetStringAsync(rawBase);
+            Information("Downloading CSharpGuidelines skills for version {Version}", CSharpGuidelinesVersion);
 
-            // List reference files once via GitHub API
-            string refsApiUrl = $"https://api.github.com/repos/dennisdoomen/CSharpGuidelines/contents/Skills/csharp-guidelines/references?ref={CSharpGuidelinesVersion}";
-            string refsJson = await client.GetStringAsync(refsApiUrl);
+            await DownloadSkillFiles(client, "dennisdoomen/CSharpGuidelines", CSharpGuidelinesVersion, "Skills/", skills);
 
-            using var refsDoc = JsonDocument.Parse(refsJson);
-            var referenceFiles = refsDoc.RootElement.EnumerateArray()
-                .Select(e => (
-                    Name: e.GetProperty("name").GetString()!,
-                    DownloadUrl: e.GetProperty("download_url").GetString()!))
-                .ToArray();
+            Information("Downloading skills from dennisdoomen/skills");
 
-            var referenceContents = new System.Collections.Generic.Dictionary<string, string>();
-            foreach (var (name, downloadUrl) in referenceFiles)
-            {
-                referenceContents[name] = await client.GetStringAsync(downloadUrl);
-                Information("Downloaded reference file {File}", name);
-            }
+            await DownloadSkillFiles(client, "dennisdoomen/skills", "main", "skills/", skills);
 
             // Write into every template variant
             foreach (string variant in TemplateVariantNames)
             {
-                var skillsDir = ArtifactsDirectory / "templates" / variant / ".agents" / "skills" / "csharp-guidelines";
-                skillsDir.CreateOrCleanDirectory();
+                var skillsDir = ArtifactsDirectory / "templates" / variant / ".agents" / "skills";
 
-                (skillsDir / "SKILL.md").WriteAllText(skillContent);
-
-                var refsDir = skillsDir / "references";
-                refsDir.CreateDirectory();
-
-                foreach (var (name, content) in referenceContents)
+                foreach (var (relativePath, content) in skills)
                 {
-                    (refsDir / name).WriteAllText(content);
+                    var file = skillsDir / relativePath;
+                    file.Parent.CreateDirectory();
+                    file.WriteAllText(content);
                 }
 
-                Information("Wrote CSharpGuidelines skills to {Variant}", variant);
+                Information("Wrote skills to {Variant}", variant);
             }
         });
 
+    static async System.Threading.Tasks.Task DownloadSkillFiles(HttpClient client, string repository, string gitRef,
+        string skillsFolder, System.Collections.Generic.Dictionary<string, string> skills)
+    {
+        string treeJson = await client.GetStringAsync(
+            $"https://api.github.com/repos/{repository}/git/trees/{gitRef}?recursive=1");
+
+        using var treeDoc = JsonDocument.Parse(treeJson);
+        var files = treeDoc.RootElement.GetProperty("tree").EnumerateArray()
+            .Where(e => e.GetProperty("type").GetString() == "blob")
+            .Select(e => e.GetProperty("path").GetString()!)
+            .Where(path => path.StartsWith(skillsFolder, StringComparison.Ordinal))
+            .ToArray();
+
+        foreach (string path in files)
+        {
+            skills[path[skillsFolder.Length..]] =
+                await client.GetStringAsync($"https://raw.githubusercontent.com/{repository}/{gitRef}/{path}");
+
+            Information("Downloaded {File}", path);
+        }
+    }
+
     Target Compile => _ => _
         .DependsOn(CalculateNugetVersion)
-        .DependsOn(DownloadCSharpGuidelinesSkills)
+        .DependsOn(DownloadSkills)
         .Executes(() =>
         {
             ReportSummary(s => s

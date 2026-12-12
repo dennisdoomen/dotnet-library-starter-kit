@@ -27,7 +27,7 @@
         "CalculateNugetVersion",
         "Compile",
         "Default",
-        "DownloadCSharpGuidelinesSkills",
+        "DownloadSkills",
         "Pack",
         "PreparePackageReadme",
         "PrepareTemplates",
