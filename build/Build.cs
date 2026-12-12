@@ -43,6 +43,9 @@ class Build : FalloutBuild
     [Parameter("The tag of dennisdoomen/CSharpGuidelines to download skills from")]
     readonly string CSharpGuidelinesVersion = "6.0.0";
 
+    [Parameter("The branch, tag or commit of dennisdoomen/skills to download skills from")]
+    readonly string SkillsVersion = "main";
+
     [Solution(GenerateProjects = true)]
     readonly Solution Solution;
 
@@ -190,9 +193,59 @@ class Build : FalloutBuild
             }
         });
 
+    Target DownloadSkills => _ => _
+        .DependsOn(PrepareTemplates)
+        .Executes(async () =>
+        {
+            Information("Downloading skills from dennisdoomen/skills at {Version}", SkillsVersion);
+
+            using var client = new HttpClient();
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("Nuke-Build/1.0");
+
+            if (!string.IsNullOrEmpty(GitHubApiKey))
+            {
+                client.DefaultRequestHeaders.Authorization =
+                    new AuthenticationHeaderValue("Bearer", GitHubApiKey);
+            }
+
+            string treeJson = await client.GetStringAsync(
+                $"https://api.github.com/repos/dennisdoomen/skills/git/trees/{SkillsVersion}?recursive=1");
+
+            using var treeDoc = JsonDocument.Parse(treeJson);
+            var files = treeDoc.RootElement.GetProperty("tree").EnumerateArray()
+                .Where(e => e.GetProperty("type").GetString() == "blob")
+                .Select(e => e.GetProperty("path").GetString()!)
+                .Where(path => path.StartsWith("skills/", StringComparison.Ordinal))
+                .ToArray();
+
+            var contents = new System.Collections.Generic.Dictionary<string, string>();
+            foreach (string path in files)
+            {
+                contents[path["skills/".Length..]] =
+                    await client.GetStringAsync($"https://raw.githubusercontent.com/dennisdoomen/skills/{SkillsVersion}/{path}");
+
+                Information("Downloaded {File}", path);
+            }
+
+            foreach (string variant in TemplateVariantNames)
+            {
+                var skillsDir = ArtifactsDirectory / "templates" / variant / ".agents" / "skills";
+
+                foreach (var (relativePath, content) in contents)
+                {
+                    var file = skillsDir / relativePath;
+                    file.Parent.CreateDirectory();
+                    file.WriteAllText(content);
+                }
+
+                Information("Wrote skills to {Variant}", variant);
+            }
+        });
+
     Target Compile => _ => _
         .DependsOn(CalculateNugetVersion)
         .DependsOn(DownloadCSharpGuidelinesSkills)
+        .DependsOn(DownloadSkills)
         .Executes(() =>
         {
             ReportSummary(s => s
