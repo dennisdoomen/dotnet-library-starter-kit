@@ -61,6 +61,7 @@ It includes:
 * Optional mutation testing using [Stryker.NET](https://stryker-mutator.io/docs/stryker-net/introduction/), through the `RunMutationTests` build target
 * NuGet auditing using .NET built-in auditing capabilities
 * Instructions for AI coding agents in an `AGENTS.md` file, plus the [C# coding guidelines](https://csharpcodingguidelines.com/) and the [agent skills](https://github.com/dennisdoomen/skills) for code review, commits and pull requests under `.agents/skills`
+* An example `SKILL.md` that is packed with the NuGet package and copied to `.agents/skills` of every project that uses it, so AI coding agents learn how to use your library
 * An optional benchmark project using [BenchmarkDotNet](https://benchmarkdotnet.org/)
 * NuGet package and licensing scanning through [PackageGuard](https://github.com/dennisdoomen/packageguard?tab=readme-ov-file#readme), including a package risk report uploaded to GitHub code scanning and a CycloneDX Software Bill of Materials (SBOM) attested alongside the NuGet package
 

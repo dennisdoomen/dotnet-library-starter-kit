@@ -54,6 +54,14 @@
   </ItemGroup>
 {{~ if !source_only ~}}
 
+  <ItemGroup Label="AI coding skill">
+    <None Include="..\SKILL.md" Pack="true" Visible="false" PackagePath="skills/MyPackage/SKILL.md" CopyToOutputDirectory="Never" />
+    <None Include="..\skill.gitignore" Pack="true" Visible="false" PackagePath="skills/MyPackage/.gitignore" CopyToOutputDirectory="Never" />
+    <None Include="..\MyPackage.targets" Pack="true" Visible="false" PackagePath="buildTransitive/MyPackage.targets" CopyToOutputDirectory="Never" />
+  </ItemGroup>
+{{~ end ~}}
+{{~ if !source_only ~}}
+
   <ItemGroup Label="Polyfills">
     <PackageReference Include="PolySharp" Version="1.17.1">
       <PrivateAssets>all</PrivateAssets>

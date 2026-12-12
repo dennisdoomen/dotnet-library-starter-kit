@@ -51,6 +51,9 @@ The template makes a lot of assumptions, so after generating the project, there'
 * Update the `Readme.md` with information about your library. Note that the readme of the NuGet package (`Artifacts/Readme.md`) is automatically generated from it during the build
 * Review the guidelines in `CONTRIBUTING.md` to see if it aligns with how you want to handle contributions
 * Review the instructions for AI coding agents in `AGENTS.md` and keep them in sync with `CONTRIBUTING.md`
+{{~ if !source_only ~}}
+* Replace the example `SKILL.md` in the root of the repository with real usage guidance for your library. See [AI coding skill](#ai-coding-skill)
+{{~ end ~}}
 {{~ if !azdo ~}}
 * Review the issue templates under `.github/issue_template`
 * Set-up labels in GitHub matching those in the `release.yml` so you can label pull requests accordingly
@@ -123,6 +126,35 @@ Add stuff like:
 Some example code showing your library
 ```
 
+{{ if !source_only ~}}
+## AI coding skill
+
+The NuGet package of this library includes a skill file (`SKILL.md`) that explains to AI coding agents how to use the library. The file `SKILL.md` in the root of this repository is the source of that skill.
+
+During the build of a project that uses the package, the file is copied to `.agents/skills/MyPackage/SKILL.md` in the root of the repository of that project. A `.gitignore` file is copied with it, so the copy is never committed. The build finds the root of the repository in this order:
+
+1. The Git root, found through SourceLink.
+2. The `SolutionDir` property.
+3. The folder of the nearest `AGENTS.md` file above the project.
+
+If none of these is found, the copy is silently skipped.
+
+To stop the copy, set this property in your project file or in `Directory.Build.props`:
+
+```xml
+<PackageSafeNameSkill>false</PackageSafeNameSkill>
+```
+
+The mechanism uses three files:
+
+* `SKILL.md`: the skill itself. Replace the placeholder text and examples.
+* `skill.gitignore`: packed as the `.gitignore` file of the generated skill folder.
+* `MyPackage.targets`: packed as a `buildTransitive` MSBuild file, which does the copy.
+
+> [!NOTE]
+> MSBuild names cannot contain dots. If the library name contains dots, they are replaced by underscores in the property name. For `Acme.Widgets` the property is `Acme_WidgetsSkill`.
+
+{{ end ~}}
 ## Download
 {{ if open_source }}
 This library is available as [a NuGet package](https://www.nuget.org/packages/mypackage) on https://nuget.org. To install it, use the following command-line:
