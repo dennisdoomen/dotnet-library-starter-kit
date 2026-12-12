@@ -141,7 +141,7 @@ If none of these is found, the copy is silently skipped.
 To stop the copy, set this property in your project file or in `Directory.Build.props`:
 
 ```xml
-<MyPackageSkill>false</MyPackageSkill>
+<PackageSafeNameSkill>false</PackageSafeNameSkill>
 ```
 
 The mechanism uses three files:
@@ -151,7 +151,7 @@ The mechanism uses three files:
 * `MyPackage.targets`: packed as a `buildTransitive` MSBuild file, which does the copy.
 
 > [!NOTE]
-> The library name is used in the property name and in the target name. If the name contains dots, check that the property name in `MyPackage.targets` is still valid MSBuild, or remove the dots from it.
+> MSBuild names cannot contain dots. If the library name contains dots, they are replaced by underscores in the property name. For `Acme.Widgets` the property is `Acme_WidgetsSkill`.
 
 {{ end ~}}
 ## Download
