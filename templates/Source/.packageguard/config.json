@@ -5,7 +5,8 @@
                 "MIT",
                 "Apache-2.0",
                 "BSD-3-Clause",
-                "BSD-2-Clause"
+                "BSD-2-Clause",
+                "Microsoft .NET Library License"
             ],
             "Packages": [
 {{~ if open_source ~}}
