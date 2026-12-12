@@ -216,6 +216,7 @@ class Build : FalloutBuild
                 .Where(e => e.GetProperty("type").GetString() == "blob")
                 .Select(e => e.GetProperty("path").GetString()!)
                 .Where(path => path.StartsWith("skills/", StringComparison.Ordinal))
+                .Where(path => !path.StartsWith("skills/http-api-guidelines/", StringComparison.Ordinal))
                 .ToArray();
 
             var contents = new System.Collections.Generic.Dictionary<string, string>();
