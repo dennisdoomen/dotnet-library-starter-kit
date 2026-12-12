@@ -134,7 +134,7 @@
         },
         "NuGetApiKey": {
           "type": "string",
-          "description": "The key to push to Nuget",
+          "description": "The short-lived API key to push to NuGet. In CI it comes from NuGet Trusted Publishing (NuGet/login), not from a stored secret.",
           "default": "Secrets must be entered via 'fallout :secrets [profile]'"
         },
         "Solution": {
