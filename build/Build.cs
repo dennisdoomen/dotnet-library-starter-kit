@@ -183,7 +183,6 @@ class Build : FalloutBuild
             .Where(e => e.GetProperty("type").GetString() == "blob")
             .Select(e => e.GetProperty("path").GetString()!)
             .Where(path => path.StartsWith(skillsFolder, StringComparison.Ordinal))
-            .Where(path => !path.StartsWith(skillsFolder + "http-api-guidelines/", StringComparison.Ordinal))
             .ToArray();
 
         foreach (string path in files)
