@@ -79,6 +79,7 @@ The template makes a lot of assumptions, so after generating the project, there'
 * Configure NuGet auditing (see next paragraph)
 * Fine-tune the allowed open-source licenses and packages in the `.\packageguard\config.json`
 * Store the PackageGuard cache that appears under `.\packageguard` after a first build in source control to speed-up successive runs
+* PackageGuard also denies packages that break the risk gates in the `Deny` section of `.packageguard\config.json` (risk score, OSV severity, deprecation and a minimum package age). Because these use live data, a build can start failing without a code change, for example after a new CVE is published for a package you already use. Update the package to a fixed version, or, if you accept the risk, add a `riskExceptions` entry with a `reason` and an `expiresOn` date, or a `vulnerabilityExceptions` entry with a `reason` and a `reviewOn` date. See [the PackageGuard docs](https://packageguard.org/docs/risk-gates)
 * PackageGuard also writes a package risk report (`Artifacts\PackageRisk.sarif`/`.html`) and a CycloneDX Software Bill of Materials (`Artifacts\bom.json`), which is attested alongside the NuGet package on tagged builds. Skip all of this with `-skip ScanPackages` if you don't need it
 {{~ if open_source ~}}
 * Adjust the `funding.yml` to allow people to sponsor your project
