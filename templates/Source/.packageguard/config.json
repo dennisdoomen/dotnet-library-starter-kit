@@ -13,6 +13,16 @@
 {{~ end ~}}
                 "NETStandard.Library"
             ]
+        },
+        "Deny": {
+            "MaxOverallRisk": 60,
+            "MaxSecurityRisk": 7,
+            "MaxOsvSeverityScore": 7.0,
+            "DenyDeprecated": true,
+            "MinPackageAgeDays": {
+                "npm": 14,
+                "nuget": 3
+            }
         }
     }
 }
