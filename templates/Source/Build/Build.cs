@@ -55,7 +55,7 @@ class Build : FalloutBuild
     readonly string NugetArtifactsApiUri = "https://api.nuget.org/v3/index.json";
 {{~ end ~}}
 
-    [Parameter("The API key used to authenticate and authorize access to the NuGet artifacts API.")]
+    [Parameter("The API key used to push to the NuGet artifacts API. For nuget.org in CI, this is the short-lived key from NuGet Trusted Publishing (NuGet/login), not a stored secret.")]
     [Secret]
     readonly string NugetArtifactsApiKey;
 

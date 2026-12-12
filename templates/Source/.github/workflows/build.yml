@@ -43,10 +43,17 @@ jobs:
         distribution: 'temurin'
         java-version: '17'
 
+    - name: Log in to NuGet (Trusted Publishing)
+      id: nuget-login
+      if: startsWith(github.ref, 'refs/tags/')
+      uses: NuGet/login@v1
+      with:
+        user: ${{ vars.NUGET_USER }}
+
     - name: Run Fallout
       run: ./build.sh
       env:
-        NuGetApiKey: ${{ secrets.NUGETAPIKEY }}
+        NugetArtifactsApiKey: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         GitHubApiKey: ${{ secrets.GITHUB_TOKEN }}
         SonarToken: ${{ secrets.SONAR_TOKEN }}
 

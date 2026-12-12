@@ -32,7 +32,7 @@ class Build : FalloutBuild
     [Parameter("Configuration to build - Default is 'Debug' (local) or 'Release' (server)")]
     readonly Configuration Configuration = IsLocalBuild ? Configuration.Debug : Configuration.Release;
 
-    [Parameter("The key to push to Nuget")]
+    [Parameter("The short-lived API key to push to NuGet. In CI it comes from NuGet Trusted Publishing (NuGet/login), not from a stored secret.")]
     [Secret]
     readonly string NuGetApiKey;
 

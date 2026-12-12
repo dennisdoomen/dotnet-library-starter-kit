@@ -16,6 +16,10 @@ jobs:
     env:
       DOTNET_NOLOGO: false
 
+    permissions:
+      contents: read
+      id-token: write
+
     steps:
     - uses: actions/checkout@v7
       with:
@@ -29,10 +33,17 @@ jobs:
           8.0.x
           10.0.x
 
+    - name: Log in to NuGet (Trusted Publishing)
+      id: nuget-login
+      if: startsWith(github.ref, 'refs/tags/')
+      uses: NuGet/login@v1
+      with:
+        user: ${{ vars.NUGET_USER }}
+
     - name: Run Fallout
       run: ./build.ps1
       env:
-        NuGetApiKey: ${{ secrets.NUGETAPIKEY }}
+        NuGetApiKey: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         GitHubApiKey: ${{ secrets.GITHUB_TOKEN }}
 
     - name: Upload artifacts

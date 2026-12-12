@@ -68,6 +68,7 @@ The template makes a lot of assumptions, so after generating the project, there'
 * Alter the coverage service that is being used.
 {{~ if !azdo ~}}
 * Optionally enable [SonarCloud](https://sonarcloud.io) analysis: create a project on sonarcloud.io for this repository, then add a `SONAR_TOKEN` secret to the GitHub repository. The build silently skips SonarCloud analysis when this secret isn't set.
+* Optionally publish to nuget.org with [Trusted Publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing): add a trusted publishing policy on nuget.org for this repository and the `build.yml` workflow, then add your nuget.org user name as the repository variable `NUGET_USER`. No API key secret is needed.
 {{~ end ~}}
 * Determine if you want to use API verification against snapshots
 <!--#if (benchmarks) -->
