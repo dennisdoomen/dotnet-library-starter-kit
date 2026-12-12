@@ -27,7 +27,6 @@
         "CalculateNugetVersion",
         "Compile",
         "Default",
-        "DownloadCSharpGuidelinesSkills",
         "DownloadSkills",
         "Pack",
         "PreparePackageReadme",
@@ -137,10 +136,6 @@
           "type": "string",
           "description": "The key to push to Nuget",
           "default": "Secrets must be entered via 'fallout :secrets [profile]'"
-        },
-        "SkillsVersion": {
-          "type": "string",
-          "description": "The branch, tag or commit of dennisdoomen/skills to download skills from"
         },
         "Solution": {
           "type": "string",
