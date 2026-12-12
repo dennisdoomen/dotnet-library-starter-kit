@@ -21,7 +21,6 @@ public class MyPackageSpecs
         }
     }
 
-{{~ if !source_only ~}}
     public class Greet
     {
         [Fact]
@@ -37,5 +36,4 @@ public class MyPackageSpecs
             greeting.Should().Be("Hello, World!");
         }
     }
-{{~ end ~}}
 }

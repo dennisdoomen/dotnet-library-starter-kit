@@ -17,10 +17,16 @@ namespace MyPackage;
 {{~ end -}}
 
 {{~ if source_only ~}}
+#if MYPACKAGE_COMPILE
+public class MyClass
+#else
 [global::System.Diagnostics.DebuggerNonUserCode]
 [global::Microsoft.CodeAnalysis.Embedded]
-{{~ end ~}}
+internal class MyClass
+#endif
+{{~ else ~}}
 public class MyClass
+{{~ end ~}}
 {
     /// <summary>
     /// The word that starts every greeting.
