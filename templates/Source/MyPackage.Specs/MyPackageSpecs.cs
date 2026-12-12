@@ -20,4 +20,22 @@ public class MyPackageSpecs
             1.Should().Be(1);
         }
     }
+
+{{~ if !source_only ~}}
+    public class Greet
+    {
+        [Fact]
+        public void Includes_the_given_name_in_the_greeting()
+        {
+            // Arrange
+            var subject = new MyClass();
+
+            // Act
+            string greeting = subject.Greet("World");
+
+            // Assert
+            greeting.Should().Be("Hello, World!");
+        }
+    }
+{{~ end ~}}
 }
