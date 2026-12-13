@@ -1,0 +1,18 @@
+# Configuration for octocov (https://github.com/k1LoW/octocov)
+coverage:
+  paths:
+    - TestResults/reports/lcov.info
+  badge:
+    path: TestResults/reports/coverage.svg
+comment:
+  # Replace the previous coverage comment on each push to a pull request.
+  hideFooterLink: false
+  deletePrevious: true
+report:
+  # Store the report as a GitHub Actions artifact.
+  # Pull requests use the report from the main branch to show the coverage change.
+  datastores:
+    - artifact://${GITHUB_REPOSITORY}
+diff:
+  datastores:
+    - artifact://${GITHUB_REPOSITORY}

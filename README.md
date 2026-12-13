@@ -43,7 +43,7 @@ It includes:
 * Separate templates for internal (or "inner sourced") as well as open-source libraries
 * Support for both GitHub and Azure DevOps Repositories/Pipelines
 * Can create projects for binary or source-only packages
-* Code coverage using [Coverlet](https://github.com/coverlet-coverage/coverlet) and [Coveralls.io](https://coveralls.io/)
+* Code coverage using [Coverlet](https://github.com/coverlet-coverage/coverlet) and [octocov](https://github.com/k1LoW/octocov)
 * Optional static analysis and quality gates through [SonarCloud](https://sonarcloud.io) (just add a `SONAR_TOKEN` secret to opt in)
 * Static code analysis using Roslyn analyzers [StyleCopAnalyzers](https://github.com/DotNetAnalyzers/StyleCopAnalyzers), [Roslynator](https://github.com/dotnet/roslynator), [CSharpGuidelinesAnalyzer](https://github.com/bkoelman/CSharpGuidelinesAnalyzer) and [Meziantou](https://github.com/meziantou/Meziantou.Framework).
 * Auto-formatting using (a slightly opinionated) `.editorconfig` and settings honored by [JetBrains Rider](https://www.jetbrains.com/rider/) and [ReSharper](https://www.jetbrains.com/resharper/)

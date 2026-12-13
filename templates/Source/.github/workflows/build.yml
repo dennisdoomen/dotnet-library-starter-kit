@@ -24,6 +24,7 @@ jobs:
       attestations: write
       contents: write
       security-events: write
+      pull-requests: write
       actions: write
 
     steps:
@@ -63,12 +64,18 @@ jobs:
       with:
         files: "TestResults/reports/lcov.info"
 
-    - name: coveralls
-      uses: coverallsapp/github-action@v2
+    - name: Report code coverage
+      uses: k1LoW/octocov-action@v1
       if: steps.check_files.outputs.files_exists == 'true'
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Upload coverage badge
+      uses: actions/upload-artifact@v7
+      if: github.ref == 'refs/heads/main' && steps.check_files.outputs.files_exists == 'true'
       with:
-        github-token: ${{ secrets.GITHUB_TOKEN }}
-        file: TestResults/reports/lcov.info
+        name: coverage-badge
+        path: TestResults/reports/coverage.svg
 
     # Uploading is best effort: a GitHub API rate limit must not fail the build, and PRs from forks or Dependabot
     # get a read-only token that cannot upload code scanning results.

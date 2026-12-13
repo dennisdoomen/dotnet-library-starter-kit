@@ -17,11 +17,29 @@ namespace MyPackage;
 {{~ end -}}
 
 {{~ if source_only ~}}
+#if MYPACKAGE_COMPILE
+public class MyClass
+#else
 [global::System.Diagnostics.DebuggerNonUserCode]
 [global::Microsoft.CodeAnalysis.Embedded]
-{{~ end ~}}
+internal class MyClass
+#endif
+{{~ else ~}}
 public class MyClass
+{{~ end ~}}
 {
+    /// <summary>
+    /// The word that starts every greeting.
+    /// </summary>
+    public string Prefix { get; set; } = "Hello";
+
+    /// <summary>
+    /// Returns a greeting for the given name. This is a sample member that you can replace with your own code.
+    /// </summary>
+    public string Greet(string name)
+    {
+        return $"{Prefix}, {name}!";
+    }
 }
 {{~ if source_only ~}}
 }

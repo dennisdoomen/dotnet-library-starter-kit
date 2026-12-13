@@ -11,6 +11,8 @@ namespace MyPackage
     public class MyClass
     {
         public MyClass() { }
+        public string Prefix { get; set; }
+        public string Greet(string name) { }
     }
 }
 
