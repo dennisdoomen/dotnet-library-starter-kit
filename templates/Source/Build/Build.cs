@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Xml.Linq;
 using Fallout.Common;
 {{~ if azdo ~}}
 using Fallout.Common.CI.AzurePipelines;
@@ -195,6 +196,11 @@ class Build : FalloutBuild
             TestResultsDirectory.CreateOrCleanDirectory();
             var project = Solution.GetProject("MyPackage.Specs");
 
+            // The .NET Framework tests can only run on Windows
+            string[] frameworks = project.GetTargetFrameworks()
+                .Where(framework => OperatingSystem.IsWindows() || !framework.StartsWith("net4"))
+                .ToArray();
+
             DotNetTest(s => s
                 // We run tests in debug mode so that Fluent Assertions can show the names of variables
                 .SetConfiguration(Configuration.Debug)
@@ -205,13 +211,31 @@ class Build : FalloutBuild
                 .SetCoverletOutputFormat(CoverletOutputFormat.cobertura)
                 .SetResultsDirectory(TestResultsDirectory)
                 .SetProjectFile(project)
-                // The .NET Framework tests can only run on Windows
-                .CombineWith(project.GetTargetFrameworks().Where(framework => OperatingSystem.IsWindows() || !framework.StartsWith("net4")),
+                .CombineWith(frameworks,
                     (ss, framework) => ss
                         .SetFramework(framework)
                         .AddLoggers($"trx;LogFileName={framework}.trx")
                 ));
+
+            foreach (string framework in frameworks)
+            {
+                AssertTestsWereRun(framework);
+            }
         });
+
+    /// <summary>
+    /// Fails the build if no tests were run for the given framework, because <c>dotnet test</c> itself succeeds in that case.
+    /// </summary>
+    void AssertTestsWereRun(string framework)
+    {
+        AbsolutePath resultsFile = TestResultsDirectory / $"{framework}.trx";
+
+        bool hasTests = resultsFile.FileExists() && XDocument.Load(resultsFile)
+            .Descendants()
+            .Any(element => element.Name.LocalName == "UnitTestResult");
+
+        Assert.True(hasTests, $"No tests were run for {framework}");
+    }
 
     Target ApiChecks => _ => _
         .DependsOn(Compile)
