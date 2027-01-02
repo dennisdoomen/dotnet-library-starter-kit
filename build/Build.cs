@@ -85,17 +85,29 @@ class Build : FalloutBuild
         .Executes(() =>
         {
             AbsolutePath templateSource = RootDirectory / "templates" / "Source";
+            AbsolutePath templateDirectory = ArtifactsDirectory / "templates";
 
             foreach (AbsolutePath file in templateSource.GlobFiles("**/*"))
             {
                 RelativePath relativePathTo = templateSource.GetRelativePathTo(file);
-                string content = file.ReadAllText();
 
                 Information("Processing {File}", file);
 
+                // Reading a binary file as text and writing it back damages it, so copy it instead
+                if (file.IsBinaryFile())
+                {
+                    foreach (string variant in TemplateVariantNames)
+                    {
+                        string[] foldersToExclude = variant.EndsWith("Azdo", StringComparison.Ordinal) ? [".github"] : [];
+                        file.CopyBinaryFileTo(templateDirectory / variant / relativePathTo, foldersToExclude);
+                    }
+
+                    continue;
+                }
+
+                string content = file.ReadAllText();
                 var template = Template.Parse(content, file);
 
-                AbsolutePath templateDirectory = ArtifactsDirectory / "templates";
                 template.RenderToFileIfNotEmpty(templateDirectory / "Normal" / relativePathTo, new
                 {
                     SourceOnly = false,
@@ -130,6 +142,8 @@ class Build : FalloutBuild
                     Azdo = true
                 }, [".github"]);
             }
+
+            AssertBinaryFilesAreUnchanged(templateSource, templateDirectory);
         });
 
     Target DownloadSkills => _ => _
@@ -464,6 +478,27 @@ class Build : FalloutBuild
 
     Target Default => _ => _
         .DependsOn(Push);
+
+    static void AssertBinaryFilesAreUnchanged(AbsolutePath templateSource, AbsolutePath templateDirectory)
+    {
+        // These files are listed explicitly, so that this check doesn't depend on how binary files are detected
+        AbsolutePath[] binaryFiles =
+        [
+            templateSource / "PackageIcon.png",
+            .. (templateSource / ".packageguard").GlobFiles("*.bin")
+        ];
+
+        foreach (string variant in TemplateVariantNames)
+        {
+            foreach (AbsolutePath sourceFile in binaryFiles)
+            {
+                AbsolutePath renderedFile = templateDirectory / variant / templateSource.GetRelativePathTo(sourceFile);
+
+                Assert.True(renderedFile.FileExists() && renderedFile.ReadAllBytes().SequenceEqual(sourceFile.ReadAllBytes()),
+                    $"Expected {renderedFile} to be identical to {sourceFile}");
+            }
+        }
+    }
 
     static void AssertDependencyUpdater(AbsolutePath projectDirectory, bool expectDependabot)
     {
