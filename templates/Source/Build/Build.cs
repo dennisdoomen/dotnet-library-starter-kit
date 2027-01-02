@@ -446,6 +446,8 @@ class Build : FalloutBuild
                   <PropertyGroup>
                     <TargetFrameworks>{frameworks}</TargetFrameworks>
                     <LangVersion>latest</LangVersion>
+                    <!-- Keep the assemblies in the local package cache from being used as references -->
+                    <DefaultItemExcludes>$(DefaultItemExcludes);packages/**</DefaultItemExcludes>
                   </PropertyGroup>
                   <ItemGroup>
                     <PackageReference Include="MyPackage" Version="{SemVer}" />
